@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">ISM Grade Sim</string>
+    <string name="title_activity_main">ISM Grade Sim</string>
+    <string name="package_name">com.abir.gradesim</string>
+    <string name="custom_url_scheme">com.abir.gradesim</string>
+</resources>

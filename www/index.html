@@ -1,0 +1,1731 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#09090B" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>ISM Grade Sim — 24JE0879</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            obsidian: {
+              950: '#09090B',
+              900: '#111114',
+              850: '#16161A',
+              800: '#1C1C21',
+              700: '#27272E',
+              600: '#363640',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    html, body {
+      background-color: #09090B;
+      color: #F4F4F5;
+      overscroll-behavior-y: none;
+      touch-action: manipulation;
+    }
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Safe area spacing for Android/iOS APK status & gesture bars */
+    .safe-top {
+      padding-top: max(12px, env(safe-area-inset-top));
+    }
+    .safe-bottom {
+      padding-bottom: max(10px, env(safe-area-inset-bottom));
+    }
+    /* Tactile native range slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 5px;
+      border-radius: 9999px;
+      background: #27272E;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 22px;
+      width: 22px;
+      border-radius: 9999px;
+      background: #FAFAFA;
+      border: 3px solid #09090B;
+      margin-top: -8.5px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+    }
+    /* Native select styling */
+    select {
+      -webkit-appearance: none;
+      appearance: none;
+    }
+  </style>
+</head>
+<body class="bg-obsidian-950 text-zinc-100 font-sans antialiased min-h-screen select-none">
+
+  <!-- ===================================================================== -->
+  <!-- TOP APP BAR (Compact Native Mobile Header)                            -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-30 bg-obsidian-950/95 backdrop-blur-md border-b border-obsidian-700/80 safe-top">
+    <div class="max-w-3xl mx-auto px-4 pb-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <!-- Solid crisp vector mark -->
+        <div class="w-9 h-9 rounded-lg bg-zinc-100 text-obsidian-950 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+            <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm font-bold text-zinc-50 tracking-tight truncate">Abir Barman</h1>
+            <span class="px-1.5 py-0.5 text-[10px] font-bold tracking-wide rounded bg-obsidian-800 text-zinc-300 border border-obsidian-700 shrink-0 tabular">
+              24JE0879
+            </span>
+          </div>
+          <p class="text-[11px] text-zinc-400 truncate">MnC (Hons) &bull; IIT (ISM) Dhanbad</p>
+        </div>
+      </div>
+
+      <!-- Desktop inline view switcher (hidden on mobile; mobile uses bottom tab bar) -->
+      <nav class="hidden md:flex items-center bg-obsidian-900 p-1 rounded-lg border border-obsidian-700">
+        <button type="button" data-nav="simulator" class="nav-btn-desktop px-3 py-1.5 text-xs font-semibold rounded-md transition">Simulator</button>
+        <button type="button" data-nav="planner" class="nav-btn-desktop px-3 py-1.5 text-xs font-semibold rounded-md transition">Planner</button>
+        <button type="button" data-nav="profile" class="nav-btn-desktop px-3 py-1.5 text-xs font-semibold rounded-md transition">Data</button>
+      </nav>
+
+      <!-- Official Baseline Pill (Mobile) -->
+      <div class="flex md:hidden items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-obsidian-900 border border-obsidian-700 shrink-0">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+        <span class="text-[11px] font-medium text-zinc-400">Official</span>
+        <span id="headerOfficialCgpa" class="text-xs font-bold text-zinc-50 tabular">7.12</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN APP CONTENT (Max-width 3xl for crisp phone & tablet layout)      -->
+  <!-- ===================================================================== -->
+  <main class="max-w-3xl mx-auto px-3.5 sm:px-4 pt-3.5 pb-24 md:pb-10 space-y-3.5">
+
+    <!-- =================================================================== -->
+    <!-- VIEW 1: SIMULATOR (DEFAULT HOME TAB)                                -->
+    <!-- =================================================================== -->
+    <div id="view-simulator" class="space-y-3.5">
+
+      <!-- Portfolio-style CGPA Summary Card (Zerodha / Groww inspired) -->
+      <section class="rounded-xl bg-obsidian-900 border border-obsidian-700 overflow-hidden">
+        <div class="grid grid-cols-3 divide-x divide-obsidian-700/80">
+          <!-- Official Locked -->
+          <div class="p-3 sm:p-4">
+            <div class="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+              <svg class="w-3 h-3 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+              <span class="truncate">Official</span>
+            </div>
+            <div id="kpiOfficialCgpa" class="mt-1 text-xl sm:text-2xl font-extrabold text-zinc-50 tabular tracking-tight">7.12</div>
+            <div id="kpiOfficialMeta" class="mt-0.5 text-[10px] text-zinc-500 tabular truncate">82.0 cr locked</div>
+          </div>
+
+          <!-- Placement Cutoff (Sem 6) -->
+          <div class="p-3 sm:p-4 bg-amber-500/[0.04]">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-amber-400 truncate">Sem 6 Place.</span>
+            </div>
+            <div class="mt-1 flex items-baseline gap-1.5 flex-wrap">
+              <span id="kpiPlacementCgpa" class="text-xl sm:text-2xl font-extrabold text-amber-400 tabular tracking-tight">7.12</span>
+              <span id="kpiPlacementDelta" class="text-[10px] font-bold tabular text-emerald-400">+0.00</span>
+            </div>
+            <div id="kpiPlacementMeta" class="mt-0.5 text-[10px] text-zinc-500 tabular truncate">103.5 / 124 cr</div>
+          </div>
+
+          <!-- Final Graduation (Sem 8) -->
+          <div class="p-3 sm:p-4">
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-sky-400 truncate">Final Sem 8</div>
+            <div class="mt-1 flex items-baseline gap-1.5 flex-wrap">
+              <span id="kpiSimCgpa" class="text-xl sm:text-2xl font-extrabold text-zinc-50 tabular tracking-tight">7.12</span>
+              <span id="kpiFinalDelta" class="text-[10px] font-bold tabular text-emerald-400">+0.00</span>
+            </div>
+            <div id="kpiSimMeta" class="mt-0.5 text-[10px] text-zinc-500 tabular truncate">+21.5 cr sim</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Horizontal Semester Selector Strip -->
+      <section>
+        <div id="semesterStrip" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+          <!-- Injected by JS -->
+        </div>
+      </section>
+
+      <!-- Active Semester Control Header -->
+      <section class="rounded-xl bg-obsidian-900 border border-obsidian-700 p-3.5 space-y-3">
+        <!-- Top row: Semester info + SGPA -->
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h2 id="semTitle" class="text-sm font-bold text-zinc-50 truncate">Semester 5</h2>
+              <span id="semStatusPill" class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide rounded bg-sky-500/15 text-sky-400 border border-sky-500/25 shrink-0">
+                Simulating
+              </span>
+            </div>
+            <p id="semSession" class="text-[11px] text-zinc-400 mt-0.5 tabular">2026-2027 Monsoon &bull; 21.5 / 21.5 cr</p>
+          </div>
+
+          <div class="text-right shrink-0">
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">SGPA</div>
+            <div id="semSgpaBig" class="text-2xl font-extrabold text-zinc-50 tabular leading-none mt-0.5">8.37</div>
+          </div>
+        </div>
+
+        <!-- Track Switcher (Only for Sem 6, 7, 8) -->
+        <div id="trackSwitcherWrap" class="hidden grid-cols-2 gap-1 p-1 rounded-lg bg-obsidian-950 border border-obsidian-700">
+          <button id="btnTrackHons" type="button" class="py-1.5 text-xs font-semibold rounded-md transition">Honours Track</button>
+          <button id="btnTrackMinor" type="button" class="py-1.5 text-xs font-semibold rounded-md transition">Minor / Custom</button>
+        </div>
+
+        <!-- Compact Action Toolbar -->
+        <div class="flex items-center justify-between gap-2 pt-2 border-t border-obsidian-800 flex-wrap">
+          <!-- Quick Fill Pills -->
+          <div class="flex items-center gap-1">
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 mr-0.5">Fill:</span>
+            <button type="button" data-fill="A" class="quick-fill-btn px-2.5 py-1.5 text-xs font-bold rounded-lg bg-obsidian-800 hover:bg-obsidian-700 text-zinc-200 border border-obsidian-700 active:scale-95 transition">A</button>
+            <button type="button" data-fill="B+" class="quick-fill-btn px-2.5 py-1.5 text-xs font-bold rounded-lg bg-obsidian-800 hover:bg-obsidian-700 text-zinc-200 border border-obsidian-700 active:scale-95 transition">B+</button>
+            <button type="button" data-fill="B" class="quick-fill-btn px-2.5 py-1.5 text-xs font-bold rounded-lg bg-obsidian-800 hover:bg-obsidian-700 text-zinc-200 border border-obsidian-700 active:scale-95 transition">B</button>
+            <button type="button" data-fill="" class="quick-fill-btn px-2 py-1.5 text-xs font-semibold rounded-lg bg-obsidian-800 hover:bg-rose-500/20 text-zinc-400 hover:text-rose-400 border border-obsidian-700 active:scale-95 transition">Clear</button>
+          </div>
+
+          <!-- Add & Lock Semester -->
+          <div class="flex items-center gap-1.5">
+            <button id="btnAddCourse" type="button"
+              class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-obsidian-800 hover:bg-obsidian-700 text-zinc-100 border border-obsidian-700 active:scale-95 transition">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
+              <span>Add</span>
+            </button>
+            <button id="btnToggleSemLock" type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg bg-zinc-100 hover:bg-white text-obsidian-950 active:scale-95 transition">
+              <svg id="iconSemLock" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+              <span id="btnToggleSemLockText">Lock Sem</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Course List (Native Mobile Cards — Zero Horizontal Scroll!) -->
+      <section id="courseList" class="space-y-2">
+        <!-- Course cards injected by JS -->
+      </section>
+
+      <!-- Semester Points Footer -->
+      <div class="flex items-center justify-between px-1 pt-1 text-[11px] text-zinc-500 tabular">
+        <span>Points: <strong id="footerPoints" class="text-zinc-300">180.0</strong></span>
+        <span>Graded: <strong id="footerGradedCr" class="text-zinc-300">21.5</strong> / <strong id="footerTotalCr" class="text-zinc-300">21.5</strong> cr</span>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 2: PLANNER & TRAJECTORY CHART                                  -->
+    <!-- =================================================================== -->
+    <div id="view-planner" class="hidden space-y-3.5">
+
+      <!-- Target CGPA Goal Planner Card -->
+      <section class="rounded-xl bg-obsidian-900 border border-obsidian-700 p-4 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-zinc-50">Target CGPA Planner</h2>
+            <p class="text-[11px] text-zinc-400 mt-0.5">Calculate exact SGPA required for cutoffs</p>
+          </div>
+          <span id="goalFeasibilityBadge" class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">
+            Achievable
+          </span>
+        </div>
+
+        <!-- Milestone Toggle -->
+        <div class="grid grid-cols-2 gap-1 p-1 rounded-lg bg-obsidian-950 border border-obsidian-700">
+          <button id="btnGoalPlacement" type="button" class="py-2 text-xs font-bold rounded-md transition">
+            Placement (Sem 6)
+          </button>
+          <button id="btnGoalGraduation" type="button" class="py-2 text-xs font-bold rounded-md transition">
+            Graduation (Sem 8)
+          </button>
+        </div>
+
+        <p id="goalSubtitle" class="text-xs text-zinc-400 leading-relaxed">
+          Companies start visiting right after 6th Sem (during 7th Sem summer break). Based on 124.0 credits through Sem 6.
+        </p>
+
+        <!-- Target Slider & Number Input -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <label for="targetCgpaInput" id="goalInputLabel" class="text-xs font-semibold text-zinc-300">Placement Cutoff CGPA</label>
+            <input id="targetCgpaInput" type="number" min="7.0" max="9.0" step="0.05" value="7.50"
+              class="w-20 px-2.5 py-1.5 text-right text-sm font-extrabold tabular rounded-lg bg-obsidian-950 border border-obsidian-600 text-zinc-50 focus:outline-none focus:border-zinc-300" />
+          </div>
+          <input id="targetCgpaSlider" type="range" min="7.0" max="8.5" step="0.05" value="7.50" class="w-full" />
+          <div id="goalSliderLabels" class="flex justify-between text-[10px] text-zinc-500 tabular">
+            <span>7.00</span><span>7.50</span><span>8.00</span><span>8.50</span>
+          </div>
+        </div>
+
+        <!-- Quick Cutoff Presets -->
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-medium text-zinc-500">Quick Cutoffs:</span>
+          <div id="goalPresetsContainer" class="flex gap-1.5">
+            <!-- Injected by JS -->
+          </div>
+        </div>
+
+        <!-- Calculated Result Box -->
+        <div class="rounded-lg bg-obsidian-950 border border-obsidian-700 p-3.5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div id="goalPrimaryLabel" class="text-[11px] font-medium text-zinc-400">Avg. SGPA Needed (Sem 5 &amp; 6)</div>
+              <div id="goalRemainingCredits" class="text-[10px] text-zinc-500 mt-0.5 tabular">across 42.0 unlocked credits</div>
+            </div>
+            <div id="goalRequiredSgpa" class="text-2xl font-extrabold text-zinc-50 tabular">8.24</div>
+          </div>
+
+          <!-- Conditional Sem 6 SGPA Required -->
+          <div id="goalSem6LiveBox" class="pt-3 border-t border-obsidian-800 space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-amber-400">Sem 6 SGPA Needed (Live)</span>
+              <span id="goalSem6OnlyVal" class="text-base font-extrabold text-amber-400 tabular">8.10</span>
+            </div>
+            <p id="goalSem6OnlyHint" class="text-[11px] text-zinc-400 leading-snug">
+              With Sem 5 at 8.37 SGPA, you need 8.10 SGPA in Sem 6.
+            </p>
+          </div>
+
+          <div class="pt-2.5 border-t border-obsidian-800 flex items-center justify-between text-xs">
+            <span class="text-zinc-400">Max Possible CGPA (all A+)</span>
+            <strong id="goalMaxAchievable" class="text-zinc-200 tabular">8.09</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- Trajectory Chart Card -->
+      <section class="rounded-xl bg-obsidian-900 border border-obsidian-700 p-4">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-sm font-bold text-zinc-50">CGPA &amp; SGPA Trajectory</h2>
+            <p class="text-[11px] text-zinc-400">Sem 1 – Sem 8 overview</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-[10px] font-medium text-zinc-400 mb-3">
+          <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-xs bg-emerald-500"></span> Official</span>
+          <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-xs bg-sky-400"></span> Simulated</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-0.5 bg-amber-400"></span> CGPA</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-0.5 border-t border-dashed border-rose-400"></span> Target</span>
+        </div>
+        <div class="relative h-56 sm:h-64 w-full">
+          <canvas id="trajectoryChart"></canvas>
+        </div>
+      </section>
+
+      <!-- Semester-by-Semester Summary Ledger -->
+      <section class="rounded-xl bg-obsidian-900 border border-obsidian-700 overflow-hidden">
+        <div class="px-4 py-3 border-b border-obsidian-800 flex items-center justify-between">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-400">Semester Ledger</h3>
+          <span class="text-[11px] text-zinc-500 tabular">Total 165.0 cr</span>
+        </div>
+        <div id="semesterLedger" class="divide-y divide-obsidian-800/80">
+          <!-- Injected by JS -->
+        </div>
+      </section>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 3: PROFILE, SCALE & DATA BACKUP                                -->
+    <!-- =================================================================== -->
+    <div id="view-profile" class="hidden space-y-3.5">
+
+      <!-- Student Degree Progress Card -->
+      <section class="rounded-xl bg-obsidian-900 border border-obsidian-700 p-4 space-y-3.5">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-zinc-100 text-obsidian-950 font-extrabold text-base flex items-center justify-center shrink-0">
+            AB
+          </div>
+          <div>
+            <h2 class="text-sm font-bold text-zinc-50">Abir Barman</h2>
+            <p class="text-xs text-zinc-400">24JE0879 &bull; B.Tech Mathematics &amp; Computing (Hons)</p>
+            <p class="text-[11px] text-zinc-500">IIT (ISM) Dhanbad</p>
+          </div>
+        </div>
+
+        <!-- Credit Completion Bar -->
+        <div class="pt-3 border-t border-obsidian-800 space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-zinc-400 font-medium">Official Locked Credits</span>
+            <span id="profileCreditText" class="font-bold text-zinc-100 tabular">82.0 / 165.0 cr (50%)</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-obsidian-800 overflow-hidden">
+            <div id="profileCreditBar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 50%"></div>
+          </div>
+          <p class="text-[11px] text-zinc-500">NCUs (18 / 20 min earned) are tracked separately and excluded from CGPA.</p>
+        </div>
+      </section>
+
+      <!-- Data Management Actions -->
+      <section class="rounded-xl bg-obsidian-900 border border-obsidian-700 divide-y divide-obsidian-800 overflow-hidden">
+        <div class="px-4 py-3">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-400">Data &amp; Backup</h3>
+        </div>
+
+        <button id="btnExport" type="button" class="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-obsidian-850 active:bg-obsidian-800 transition">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-lg bg-obsidian-800 border border-obsidian-700 flex items-center justify-center text-zinc-200">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+            </div>
+            <div>
+              <div class="text-sm font-semibold text-zinc-100">Export JSON Backup</div>
+              <div class="text-[11px] text-zinc-400">Save your locked grades &amp; simulations to device</div>
+            </div>
+          </div>
+          <svg class="w-4 h-4 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </button>
+
+        <button id="btnImport" type="button" class="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-obsidian-850 active:bg-obsidian-800 transition">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-lg bg-obsidian-800 border border-obsidian-700 flex items-center justify-center text-zinc-200">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M16 8l-4-4-4 4M12 4v12"/></svg>
+            </div>
+            <div>
+              <div class="text-sm font-semibold text-zinc-100">Import JSON Backup</div>
+              <div class="text-[11px] text-zinc-400">Restore grades from a previously exported file</div>
+            </div>
+          </div>
+          <svg class="w-4 h-4 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </button>
+        <input id="fileImport" type="file" accept=".json" class="hidden" />
+
+        <button id="btnReset" type="button" class="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-rose-500/5 active:bg-rose-500/10 transition">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-lg bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-400">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            </div>
+            <div>
+              <div class="text-sm font-semibold text-rose-400">Reset to Official Defaults</div>
+              <div class="text-[11px] text-zinc-400">Restore Sem 1–4 locked grades &amp; default Honours template</div>
+            </div>
+          </div>
+          <svg class="w-4 h-4 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </section>
+
+      <!-- IIT (ISM) 10-Point Grade Scale Reference -->
+      <section class="rounded-xl bg-obsidian-900 border border-obsidian-700 p-4">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-400 mb-3">IIT (ISM) 10-Point Scale</h3>
+        <div class="grid grid-cols-4 gap-2 text-center">
+          <div class="py-2 rounded-lg bg-obsidian-950 border border-obsidian-800"><div class="text-xs font-bold text-emerald-400">A+</div><div class="text-[11px] text-zinc-400 tabular">10</div></div>
+          <div class="py-2 rounded-lg bg-obsidian-950 border border-obsidian-800"><div class="text-xs font-bold text-emerald-400">A</div><div class="text-[11px] text-zinc-400 tabular">9</div></div>
+          <div class="py-2 rounded-lg bg-obsidian-950 border border-obsidian-800"><div class="text-xs font-bold text-sky-400">B+</div><div class="text-[11px] text-zinc-400 tabular">8</div></div>
+          <div class="py-2 rounded-lg bg-obsidian-950 border border-obsidian-800"><div class="text-xs font-bold text-sky-400">B</div><div class="text-[11px] text-zinc-400 tabular">7</div></div>
+          <div class="py-2 rounded-lg bg-obsidian-950 border border-obsidian-800"><div class="text-xs font-bold text-amber-400">C+</div><div class="text-[11px] text-zinc-400 tabular">6</div></div>
+          <div class="py-2 rounded-lg bg-obsidian-950 border border-obsidian-800"><div class="text-xs font-bold text-amber-400">C</div><div class="text-[11px] text-zinc-400 tabular">5</div></div>
+          <div class="py-2 rounded-lg bg-obsidian-950 border border-obsidian-800"><div class="text-xs font-bold text-rose-400">D</div><div class="text-[11px] text-zinc-400 tabular">4</div></div>
+          <div class="py-2 rounded-lg bg-obsidian-950 border border-obsidian-800"><div class="text-xs font-bold text-rose-500">F</div><div class="text-[11px] text-zinc-400 tabular">0</div></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MOBILE BOTTOM NAVIGATION BAR (Swiggy / Flipkart / Groww Style)        -->
+  <!-- ===================================================================== -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-obsidian-900/95 backdrop-blur-md border-t border-obsidian-700 safe-bottom">
+    <div class="grid grid-cols-3 max-w-md mx-auto">
+      <button type="button" data-nav="simulator" class="nav-btn-mobile flex flex-col items-center justify-center py-2.5 gap-1 transition">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+        </svg>
+        <span class="text-[10px] font-semibold">Simulator</span>
+      </button>
+
+      <button type="button" data-nav="planner" class="nav-btn-mobile flex flex-col items-center justify-center py-2.5 gap-1 transition">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 3v18h18"/><path d="M18 9l-5 5-4-4-3 3"/>
+        </svg>
+        <span class="text-[10px] font-semibold">Planner</span>
+      </button>
+
+      <button type="button" data-nav="profile" class="nav-btn-mobile flex flex-col items-center justify-center py-2.5 gap-1 transition">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/>
+        </svg>
+        <span class="text-[10px] font-semibold">Data</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ===================================================================== -->
+  <!-- BOTTOM SHEET: ADD / EDIT COURSE MODAL                                 -->
+  <!-- ===================================================================== -->
+  <div id="courseSheet" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-xs">
+    <div class="w-full sm:max-w-md bg-obsidian-900 border-t sm:border border-obsidian-700 rounded-t-2xl sm:rounded-2xl p-5 space-y-4 shadow-2xl safe-bottom">
+      <div class="flex items-center justify-between">
+        <h3 id="sheetTitle" class="text-base font-bold text-zinc-50">Edit Course</h3>
+        <button id="btnCloseSheet" type="button" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-100 hover:bg-obsidian-800">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="courseForm" class="space-y-3.5">
+        <input type="hidden" id="editCourseId" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="editCode" class="block text-[11px] font-semibold text-zinc-400 mb-1">Course Code</label>
+            <input id="editCode" type="text" required placeholder="NMCC305"
+              class="w-full px-3 py-2.5 text-sm font-mono font-semibold rounded-lg bg-obsidian-950 border border-obsidian-700 text-zinc-100 focus:outline-none focus:border-zinc-400" />
+          </div>
+          <div>
+            <label for="editCredits" class="block text-[11px] font-semibold text-zinc-400 mb-1">Credits</label>
+            <input id="editCredits" type="number" step="0.5" min="0.5" max="15" required
+              class="w-full px-3 py-2.5 text-sm font-bold tabular rounded-lg bg-obsidian-950 border border-obsidian-700 text-zinc-100 focus:outline-none focus:border-zinc-400" />
+          </div>
+        </div>
+
+        <div>
+          <label for="editName" class="block text-[11px] font-semibold text-zinc-400 mb-1">Subject Name</label>
+          <input id="editName" type="text" required placeholder="Enter subject title"
+            class="w-full px-3 py-2.5 text-sm font-medium rounded-lg bg-obsidian-950 border border-obsidian-700 text-zinc-100 focus:outline-none focus:border-zinc-400" />
+        </div>
+
+        <div>
+          <label for="editType" class="block text-[11px] font-semibold text-zinc-400 mb-1">Course Type</label>
+          <div class="relative">
+            <select id="editType"
+              class="w-full px-3 py-2.5 text-sm font-semibold rounded-lg bg-obsidian-950 border border-obsidian-700 text-zinc-100 focus:outline-none focus:border-zinc-400">
+            </select>
+            <svg class="w-4 h-4 text-zinc-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2.5 pt-2">
+          <button id="btnDeleteCourse" type="button"
+            class="px-3.5 py-2.5 text-xs font-bold rounded-lg bg-rose-500/10 text-rose-400 border border-rose-500/20 hover:bg-rose-500/20 transition">
+            Delete
+          </button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button id="btnCancelSheet" type="button"
+              class="px-4 py-2.5 text-xs font-semibold rounded-lg bg-obsidian-800 text-zinc-300 hover:bg-obsidian-700 transition">
+              Cancel
+            </button>
+            <button type="submit"
+              class="px-5 py-2.5 text-xs font-bold rounded-lg bg-zinc-100 hover:bg-white text-obsidian-950 transition">
+              Save Course
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- BOTTOM SHEET: RESET CONFIRMATION MODAL                                -->
+  <!-- ===================================================================== -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-xs">
+    <div class="w-full sm:max-w-md bg-obsidian-900 border-t sm:border border-obsidian-700 rounded-t-2xl sm:rounded-2xl p-5 space-y-4 shadow-2xl safe-bottom">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-400 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        </div>
+        <div>
+          <h3 class="text-sm font-bold text-zinc-50">Reset to Official Defaults?</h3>
+          <p class="text-xs text-zinc-400 mt-0.5">This cannot be undone unless you exported a backup.</p>
+        </div>
+      </div>
+      <p class="text-xs text-zinc-300 leading-relaxed">
+        Restores Semesters 1–4 locked grades (CGPA 7.12), resets Semester 5–8 to your default Honours template, and clears custom edits.
+      </p>
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button id="btnCancelReset" type="button" class="py-2.5 text-xs font-semibold rounded-lg bg-obsidian-800 text-zinc-200 border border-obsidian-700">
+          Cancel
+        </button>
+        <button id="btnConfirmReset" type="button" class="py-2.5 text-xs font-bold rounded-lg bg-rose-600 text-white">
+          Yes, Reset All
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container (Positioned cleanly above Bottom Nav) -->
+  <div id="toastContainer" class="fixed bottom-20 md:bottom-6 inset-x-4 z-50 flex flex-col items-center gap-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. CONSTANTS & IIT (ISM) DHANBAD GRADING SCALE
+    // =========================================================================
+    const STORAGE_KEY = 'abir_24je0879_grade_simulator_v2';
+
+    const GRADE_POINTS = {
+      'A+': 10,
+      'A': 9,
+      'B+': 8,
+      'B': 7,
+      'C+': 6,
+      'C': 5,
+      'D': 4,
+      'F': 0,
+    };
+
+    const GRADE_OPTIONS = ['', 'A+', 'A', 'B+', 'B', 'C+', 'C', 'D', 'F'];
+
+    const COURSE_TYPES = [
+      'DC', 'DP', 'DE', 'DE1', 'DE2', 'DE3', 'DE4',
+      'HSSE', 'HSSE1', 'HSSE2',
+      'DC (Hons)', 'DP (Hons)',
+      'DC (Minor)', 'SDC (Minor)',
+      'Project', 'Internship', 'ESC3', 'ESC4', 'AEC/SEC'
+    ];
+
+    const TRACK_TEMPLATES = {
+      6: {
+        hons: [
+          { code: 'NMCH303', name: 'Software Engineering', type: 'DC (Hons)', credits: 4 },
+          { code: 'NMCH304', name: 'Software Engineering Lab', type: 'DP (Hons)', credits: 1.5 },
+        ],
+        minor: [
+          { code: 'MIN-601', name: '[Reserved] Minor Core Course 1', type: 'DC (Minor)', credits: 4 },
+          { code: 'MIN-602', name: '[Reserved] Minor Practical / Lab 1', type: 'SDC (Minor)', credits: 1.5 },
+        ],
+      },
+      7: {
+        hons: [
+          { code: 'NMCH401', name: 'Mathematical Modeling for Control Systems', type: 'DC (Hons)', credits: 4 },
+          { code: 'NMCH402', name: 'Mathematical Modeling for Control Systems Lab', type: 'DP (Hons)', credits: 1.5 },
+        ],
+        minor: [
+          { code: 'MIN-701', name: '[Reserved] Minor Core Course 2', type: 'DC (Minor)', credits: 4 },
+          { code: 'MIN-702', name: '[Reserved] Minor Practical / Lab 2', type: 'SDC (Minor)', credits: 1.5 },
+        ],
+      },
+      8: {
+        hons: [
+          { code: 'NMCH403', name: 'Introduction to Functional Analysis', type: 'DC (Hons)', credits: 4 },
+          { code: 'NMCH404', name: 'Multivariate Statistical Methods', type: 'DC (Hons)', credits: 4 },
+          { code: 'NMCH405', name: 'Multivariate Statistical Methods Lab', type: 'DP (Hons)', credits: 1.5 },
+        ],
+        minor: [
+          { code: 'MIN-801', name: '[Reserved] Minor Core Course 3', type: 'DC (Minor)', credits: 4 },
+          { code: 'MIN-802', name: '[Reserved] Minor Core Course 4', type: 'DC (Minor)', credits: 4 },
+          { code: 'MIN-803', name: '[Reserved] Minor Practical / Lab 3', type: 'SDC (Minor)', credits: 1.5 },
+        ],
+      },
+    };
+
+    // =========================================================================
+    // 2. PRE-SEEDED VERIFIED DATA (ABIR BARMAN - 24JE0879)
+    // =========================================================================
+    function createDefaultState() {
+      let uid = 1;
+      const c = (code, name, type, credits, grade = '', locked = false) => ({
+        id: `c_${uid++}`,
+        code,
+        name,
+        type,
+        credits,
+        grade,
+        locked,
+      });
+
+      return {
+        activeSemId: 5,
+        activeView: 'simulator',
+        goalMode: 'placement',
+        targetPlacementCgpa: 7.50,
+        targetGradCgpa: 7.80,
+        semesters: [
+          {
+            id: 1, label: 'Sem 1', session: '2024-2025 Monsoon', tag: 'Official', track: 'core',
+            courses: [
+              c('NMES101', 'Manufacturing Process', 'DC', 3.5, 'A+', true),
+              c('NMCI101', 'Engineering Mathematics - I', 'DC', 3, 'B', true),
+              c('NMCC102', 'Computer Organization and Architecture Lab', 'DP', 1, 'A', true),
+              c('NMCC101', 'Computer Organization and Architecture', 'DC', 3, 'C+', true),
+              c('NHSA103', 'Understanding Human Behaviour', 'HSSE', 3, 'B+', true),
+              c('NECE101', 'Basics of Electronics Engineering', 'DC', 3, 'C+', true),
+              c('NCSV102', 'Computer Programming Lab', 'DP', 1, 'A+', true),
+              c('NCSV101', 'Computer Programming', 'DC', 3, 'B', true),
+            ],
+          },
+          {
+            id: 2, label: 'Sem 2', session: '2024-2025 Winter', tag: 'Official', track: 'core',
+            courses: [
+              c('NPHI102', 'Engineering Physics Lab', 'DP', 1, 'A+', true),
+              c('NPHI101', 'Engineering Physics', 'DC', 3, 'B+', true),
+              c('NMCI102', 'Engineering Mathematics - II', 'DC', 3, 'C+', true),
+              c('NMCC104', 'Data Structures Lab', 'DP', 1, 'A', true),
+              c('NMCC103', 'Data Structures', 'DC', 3, 'B', true),
+              c('NHSA102', 'Communication Skills Lab', 'HSSE', 1, 'B+', true),
+              c('NHSA101', 'Communication Skills', 'HSSE', 1, 'B+', true),
+              c('NESV101', 'Environmental Science', 'DC', 3, 'B+', true),
+              c('NECE102', 'Digital Electronics', 'DC', 3, 'A', true),
+              c('NCES101', 'Engineering Graphics', 'DC', 2.5, 'A', true),
+            ],
+          },
+          {
+            id: 3, label: 'Sem 3', session: '2025-2026 Monsoon', tag: 'Official', track: 'core',
+            courses: [
+              c('NMCE201', 'Basics on Probability and Statistics', 'ESC3', 3, 'C+', true),
+              c('NMCC212', 'Computing Laboratory', 'DP', 1, 'A', true),
+              c('NMCC211', 'Algebra', 'DC', 4, 'C', true),
+              c('NMCC205', 'Design and Analysis of Algorithms Laboratory', 'DP', 1, 'A', true),
+              c('NMCC203', 'Differential Equations', 'DC', 4, 'C', true),
+              c('NMCC202', 'Design and Analysis of Algorithms', 'DC', 4, 'B', true),
+              c('NMCA201', 'Discrete Mathematics', 'AEC/SEC', 3, 'B', true),
+            ],
+          },
+          {
+            id: 4, label: 'Sem 4', session: '2025-2026 Winter', tag: 'Official', track: 'core',
+            courses: [
+              c('NMCS201', 'Introduction to Cryptography', 'AEC/SEC', 3, 'C+', true),
+              c('NMCE202', 'Operations Research', 'ESC4', 3, 'C+', true),
+              c('NMCC210', 'Operating Systems Laboratory', 'DP', 1, 'A', true),
+              c('NMCC209', 'Database Management Systems Laboratory', 'DP', 1, 'A+', true),
+              c('NMCC208', 'Operating Systems', 'DC', 4, 'B+', true),
+              c('NMCC207', 'Real Analysis', 'DC', 4, 'C', true),
+              c('NMCC206', 'Database Management Systems', 'DC', 4, 'C+', true),
+            ],
+          },
+          {
+            id: 5, label: 'Sem 5', session: '2026-2027 Monsoon', tag: 'Current', track: 'hons',
+            courses: [
+              c('NMCC301', 'GPU Computing', 'DC', 4, 'B+', false),
+              c('NMCC302', 'Numerical Methods', 'DC', 4, 'B+', false),
+              c('NMCD409', 'Graph Theory', 'DE1', 3, 'A', false),
+              c('NMCC303', 'GPU Computing Lab', 'DP', 1, 'A', false),
+              c('NMCC304', 'Numerical Methods Lab', 'DP', 1, 'A', false),
+              c('NHSE304', 'Introduction to Environmental Humanities', 'HSSE1', 3, 'A', false),
+              c('NMCH301', 'Computer Networks', 'DC (Hons)', 4, 'B+', false),
+              c('NMCH302', 'Computer Networks Lab', 'DP (Hons)', 1.5, 'A', false),
+            ],
+          },
+          {
+            id: 6, label: 'Sem 6', session: '2026-2027 Winter', tag: 'Upcoming', track: 'hons',
+            courses: [
+              c('NMCC305', 'Mathematical Foundation for Machine Learning', 'DC', 4, '', false),
+              c('NMCC306', 'Theory of Computation', 'DC', 4, '', false),
+              c('DE2-TBD', '[Reserved] Departmental Elective 2', 'DE2', 3, '', false),
+              c('NMCC307', 'Mathematical Foundation for Machine Learning Lab', 'DP', 1, '', false),
+              c('HSSE2-TBD', '[Reserved] HSS Elective 2', 'HSSE2', 3, '', false),
+              c('NMCH303', 'Software Engineering', 'DC (Hons)', 4, '', false),
+              c('NMCH304', 'Software Engineering Lab', 'DP (Hons)', 1.5, '', false),
+            ],
+          },
+          {
+            id: 7, label: 'Sem 7', session: '2027-2028 Monsoon', tag: 'Upcoming', track: 'hons',
+            courses: [
+              c('DE3-TBD', '[Reserved] Departmental Elective 3', 'DE3', 3, '', false),
+              c('DE4-TBD', '[Reserved] Departmental Elective 4', 'DE4', 3, '', false),
+              c('NMCH401', 'Mathematical Modeling for Control Systems', 'DC (Hons)', 4, '', false),
+              c('NMCH402', 'Mathematical Modeling for Control Systems Lab', 'DP (Hons)', 1.5, '', false),
+              c('NMCC401', 'Project - I', 'Project', 6, '', false),
+              c('NMCI401', 'Internship', 'Internship', 4, '', false),
+            ],
+          },
+          {
+            id: 8, label: 'Sem 8', session: '2027-2028 Winter', tag: 'Upcoming', track: 'hons',
+            courses: [
+              c('NMCH403', 'Introduction to Functional Analysis', 'DC (Hons)', 4, '', false),
+              c('NMCH404', 'Multivariate Statistical Methods', 'DC (Hons)', 4, '', false),
+              c('NMCH405', 'Multivariate Statistical Methods Lab', 'DP (Hons)', 1.5, '', false),
+              c('NMCC402', 'Project - II', 'Project', 10, '', false),
+            ],
+          },
+        ],
+      };
+    }
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT
+    // =========================================================================
+    let state = loadState();
+    let trajectoryChart = null;
+    let activeView = state.activeView || 'simulator';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.semesters) && parsed.semesters.length === 8) {
+            return parsed;
+          }
+        }
+      } catch (err) {
+        console.warn('State load fallback:', err);
+      }
+      return createDefaultState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.warn('State save error:', err);
+      }
+    }
+
+    // =========================================================================
+    // 4. CORE CALCULATION ENGINE
+    // =========================================================================
+    function isValidGrade(g) {
+      return Object.prototype.hasOwnProperty.call(GRADE_POINTS, g);
+    }
+
+    function calcSemesterMetrics(sem) {
+      let totalCredits = 0;
+      let gradedCredits = 0;
+      let lockedCredits = 0;
+      let totalPoints = 0;
+      let lockedCount = 0;
+
+      for (const course of sem.courses) {
+        const cr = parseFloat(course.credits) || 0;
+        totalCredits += cr;
+        if (isValidGrade(course.grade)) {
+          gradedCredits += cr;
+          totalPoints += cr * GRADE_POINTS[course.grade];
+          if (course.locked) {
+            lockedCredits += cr;
+            lockedCount++;
+          }
+        }
+      }
+
+      const sgpa = gradedCredits > 0 ? totalPoints / gradedCredits : null;
+      const allLocked = sem.courses.length > 0 && lockedCount === sem.courses.length;
+
+      return { totalCredits, gradedCredits, lockedCredits, totalPoints, sgpa, allLocked };
+    }
+
+    function calcGlobalMetrics() {
+      let officialPoints = 0, officialCredits = 0;
+      let simPoints = 0, simCredits = 0, totalPlannedCredits = 0;
+      let sem6OfficialPoints = 0, sem6OfficialCredits = 0;
+      let sem6SimPoints = 0, sem6SimCredits = 0, sem6TotalPlannedCredits = 0;
+
+      const perSem = [];
+      let runningPoints = 0, runningCredits = 0;
+
+      for (const sem of state.semesters) {
+        const m = calcSemesterMetrics(sem);
+        totalPlannedCredits += m.totalCredits;
+        if (sem.id <= 6) sem6TotalPlannedCredits += m.totalCredits;
+
+        for (const course of sem.courses) {
+          const cr = parseFloat(course.credits) || 0;
+          if (isValidGrade(course.grade)) {
+            const pts = cr * GRADE_POINTS[course.grade];
+            simPoints += pts;
+            simCredits += cr;
+            if (sem.id <= 6) {
+              sem6SimPoints += pts;
+              sem6SimCredits += cr;
+            }
+            if (course.locked) {
+              officialPoints += pts;
+              officialCredits += cr;
+              if (sem.id <= 6) {
+                sem6OfficialPoints += pts;
+                sem6OfficialCredits += cr;
+              }
+            }
+          }
+        }
+
+        if (m.gradedCredits > 0) {
+          runningPoints += m.totalPoints;
+          runningCredits += m.gradedCredits;
+        }
+
+        perSem.push({
+          id: sem.id,
+          shortLabel: `S${sem.id}`,
+          label: sem.id === 6 ? 'S6*' : `S${sem.id}`,
+          fullLabel: sem.label,
+          session: sem.session,
+          sgpa: m.sgpa,
+          cumCgpa: m.gradedCredits > 0 ? runningPoints / runningCredits : null,
+          isOfficial: m.allLocked,
+          metrics: m,
+        });
+      }
+
+      const officialCgpa = officialCredits > 0 ? officialPoints / officialCredits : 0;
+      const simCgpa = simCredits > 0 ? simPoints / simCredits : 0;
+      const placementCgpa = sem6SimCredits > 0 ? sem6SimPoints / sem6SimCredits : officialCgpa;
+
+      return {
+        officialCgpa, officialCredits, officialPoints,
+        simCgpa, simCredits, simPoints, totalPlannedCredits,
+        placementCgpa, sem6OfficialPoints, sem6OfficialCredits,
+        sem6SimPoints, sem6SimCredits, sem6TotalPlannedCredits,
+        perSem,
+      };
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION (BOTTOM TAB BAR + DESKTOP NAV)
+    // =========================================================================
+    function setView(viewName) {
+      activeView = viewName;
+      state.activeView = viewName;
+      saveState();
+
+      ['simulator', 'planner', 'profile'].forEach((v) => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewName);
+      });
+
+      // Update mobile bottom tabs
+      document.querySelectorAll('.nav-btn-mobile').forEach((btn) => {
+        const isActive = btn.dataset.nav === viewName;
+        btn.className = isActive
+          ? 'nav-btn-mobile flex flex-col items-center justify-center py-2.5 gap-1 text-zinc-50 transition'
+          : 'nav-btn-mobile flex flex-col items-center justify-center py-2.5 gap-1 text-zinc-500 hover:text-zinc-300 transition';
+      });
+
+      // Update desktop top nav
+      document.querySelectorAll('.nav-btn-desktop').forEach((btn) => {
+        const isActive = btn.dataset.nav === viewName;
+        btn.className = isActive
+          ? 'nav-btn-desktop px-3 py-1.5 text-xs font-bold rounded-md bg-zinc-100 text-obsidian-950 transition'
+          : 'nav-btn-desktop px-3 py-1.5 text-xs font-semibold rounded-md text-zinc-400 hover:text-zinc-100 transition';
+      });
+
+      if (viewName === 'planner') {
+        renderChart(calcGlobalMetrics());
+      }
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    document.querySelectorAll('[data-nav]').forEach((btn) => {
+      btn.addEventListener('click', () => setView(btn.dataset.nav));
+    });
+
+    // =========================================================================
+    // 6. UI RENDERING
+    // =========================================================================
+    function renderAll() {
+      const global = calcGlobalMetrics();
+      const activeSem = state.semesters.find((s) => s.id === state.activeSemId) || state.semesters[4];
+      const activeMetrics = calcSemesterMetrics(activeSem);
+
+      renderSummaryStrip(global);
+      renderSemesterStrip();
+      renderActiveSemester(activeSem, activeMetrics);
+      renderGoalPlanner(global);
+      renderSemesterLedger(global);
+      renderProfile(global);
+
+      if (activeView === 'planner') {
+        renderChart(global);
+      }
+    }
+
+    function formatDelta(el, delta) {
+      const sign = delta > 0.0005 ? '+' : '';
+      el.textContent = `${sign}${delta.toFixed(2)}`;
+      if (delta > 0.004) el.className = 'text-[10px] font-bold tabular text-emerald-400';
+      else if (delta < -0.004) el.className = 'text-[10px] font-bold tabular text-rose-400';
+      else el.className = 'text-[10px] font-bold tabular text-zinc-500';
+    }
+
+    function renderSummaryStrip(global) {
+      document.getElementById('headerOfficialCgpa').textContent = global.officialCgpa.toFixed(2);
+      document.getElementById('kpiOfficialCgpa').textContent = global.officialCgpa.toFixed(2);
+      document.getElementById('kpiOfficialMeta').textContent = `${global.officialCredits.toFixed(1)} cr locked`;
+
+      document.getElementById('kpiPlacementCgpa').textContent = global.placementCgpa.toFixed(2);
+      document.getElementById('kpiPlacementMeta').textContent = `${global.sem6SimCredits.toFixed(1)} / ${global.sem6TotalPlannedCredits.toFixed(0)} cr`;
+      formatDelta(document.getElementById('kpiPlacementDelta'), global.placementCgpa - global.officialCgpa);
+
+      document.getElementById('kpiSimCgpa').textContent = global.simCgpa.toFixed(2);
+      const unlockedSim = Math.max(0, global.simCredits - global.officialCredits);
+      document.getElementById('kpiSimMeta').textContent = `+${unlockedSim.toFixed(1)} cr sim`;
+      formatDelta(document.getElementById('kpiFinalDelta'), global.simCgpa - global.officialCgpa);
+    }
+
+    function renderSemesterStrip() {
+      const container = document.getElementById('semesterStrip');
+      container.innerHTML = '';
+
+      for (const sem of state.semesters) {
+        const m = calcSemesterMetrics(sem);
+        const isActive = sem.id === state.activeSemId;
+        const sgpaText = m.sgpa !== null ? m.sgpa.toFixed(2) : '—';
+
+        const dotColor = m.allLocked
+          ? 'bg-emerald-400'
+          : m.gradedCredits > 0
+            ? 'bg-sky-400'
+            : 'bg-zinc-600';
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = isActive
+          ? 'flex flex-col items-start px-3.5 py-2 rounded-xl bg-zinc-100 text-obsidian-950 shrink-0 min-w-[74px] transition active:scale-95'
+          : 'flex flex-col items-start px-3.5 py-2 rounded-xl bg-obsidian-900 text-zinc-300 border border-obsidian-700 hover:border-obsidian-600 shrink-0 min-w-[74px] transition active:scale-95';
+
+        btn.innerHTML = `
+          <div class="w-full flex items-center justify-between gap-1.5">
+            <span class="text-[11px] font-bold">${sem.label}</span>
+            <span class="w-1.5 h-1.5 rounded-full ${isActive ? (m.allLocked ? 'bg-emerald-600' : 'bg-obsidian-950') : dotColor}"></span>
+          </div>
+          <span class="text-sm font-extrabold tabular mt-0.5 ${isActive ? 'text-obsidian-950' : 'text-zinc-100'}">${sgpaText}</span>
+        `;
+
+        btn.addEventListener('click', () => {
+          state.activeSemId = sem.id;
+          saveState();
+          renderAll();
+        });
+
+        container.appendChild(btn);
+      }
+    }
+
+    function renderActiveSemester(sem, metrics) {
+      document.getElementById('semTitle').textContent = `Semester ${sem.id}`;
+      document.getElementById('semSession').textContent = `${sem.session} • ${metrics.gradedCredits.toFixed(1)} / ${metrics.totalCredits.toFixed(1)} cr`;
+      document.getElementById('semSgpaBig').textContent = metrics.sgpa !== null ? metrics.sgpa.toFixed(2) : '—';
+
+      const pill = document.getElementById('semStatusPill');
+      if (metrics.allLocked) {
+        pill.textContent = 'Locked';
+        pill.className = 'px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 shrink-0';
+      } else if (metrics.gradedCredits > 0) {
+        pill.textContent = 'Simulating';
+        pill.className = 'px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide rounded bg-sky-500/15 text-sky-400 border border-sky-500/25 shrink-0';
+      } else {
+        pill.textContent = 'Planned';
+        pill.className = 'px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide rounded bg-obsidian-800 text-zinc-400 border border-obsidian-700 shrink-0';
+      }
+
+      // Track Switcher for Sem 6-8
+      const trackWrap = document.getElementById('trackSwitcherWrap');
+      if (sem.id >= 6) {
+        trackWrap.classList.remove('hidden');
+        trackWrap.classList.add('grid');
+        const isHons = sem.track !== 'minor';
+        document.getElementById('btnTrackHons').className = isHons
+          ? 'py-1.5 text-xs font-bold rounded-md bg-zinc-100 text-obsidian-950 transition'
+          : 'py-1.5 text-xs font-semibold rounded-md text-zinc-400 hover:text-zinc-200 transition';
+        document.getElementById('btnTrackMinor').className = !isHons
+          ? 'py-1.5 text-xs font-bold rounded-md bg-zinc-100 text-obsidian-950 transition'
+          : 'py-1.5 text-xs font-semibold rounded-md text-zinc-400 hover:text-zinc-200 transition';
+      } else {
+        trackWrap.classList.add('hidden');
+        trackWrap.classList.remove('grid');
+      }
+
+      // Lock / Unlock Sem Button
+      const lockBtn = document.getElementById('btnToggleSemLock');
+      const lockText = document.getElementById('btnToggleSemLockText');
+      if (metrics.allLocked) {
+        lockText.textContent = 'Unlock Sem';
+        lockBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-obsidian-800 hover:bg-obsidian-700 text-zinc-200 border border-obsidian-700 active:scale-95 transition';
+      } else {
+        lockText.textContent = 'Lock Sem';
+        lockBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg bg-zinc-100 hover:bg-white text-obsidian-950 active:scale-95 transition';
+      }
+
+      // Render Native Course Cards
+      const list = document.getElementById('courseList');
+      list.innerHTML = '';
+
+      if (sem.courses.length === 0) {
+        list.innerHTML = `
+          <div class="rounded-xl bg-obsidian-900 border border-obsidian-700 p-8 text-center">
+            <p class="text-xs text-zinc-400">No courses in this semester yet.</p>
+            <p class="text-[11px] text-zinc-500 mt-1">Tap <strong>+ Add</strong> above to create a course slot.</p>
+          </div>
+        `;
+      } else {
+        for (const course of sem.courses) {
+          const card = document.createElement('div');
+          card.className = course.locked
+            ? 'rounded-xl bg-obsidian-900 border border-emerald-500/25 p-3 flex items-center justify-between gap-3 transition'
+            : 'rounded-xl bg-obsidian-900 border border-obsidian-700 p-3 flex items-center justify-between gap-3 transition';
+
+          const gradeStyle = getGradeSelectStyle(course.grade);
+          const isReserved = course.name.startsWith('[Reserved]');
+
+          card.innerHTML = `
+            <!-- Left: Course Info -->
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[11px] font-mono font-bold text-zinc-300">${escapeHtml(course.code)}</span>
+                <span class="px-1.5 py-0.2 text-[10px] font-semibold rounded bg-obsidian-800 text-zinc-400 border border-obsidian-700">${escapeHtml(course.type)}</span>
+                <span class="text-[11px] font-semibold text-zinc-400 tabular">${course.credits} cr</span>
+              </div>
+              <div class="mt-1 text-[13px] font-semibold leading-snug ${isReserved ? 'text-amber-300/90' : 'text-zinc-100'} truncate">
+                ${escapeHtml(course.name)}
+              </div>
+            </div>
+
+            <!-- Right: Grade Selector + Edit & Lock Controls -->
+            <div class="flex items-center gap-1.5 shrink-0">
+              <div class="relative">
+                <select data-action="grade" data-id="${course.id}" ${course.locked ? 'disabled' : ''}
+                  class="w-[72px] pl-2.5 pr-6 py-2 text-xs font-extrabold tabular rounded-lg border focus:outline-none ${gradeStyle} ${course.locked ? 'opacity-90 cursor-default' : 'cursor-pointer'}">
+                  ${GRADE_OPTIONS.map((g) => `<option value="${g}" class="bg-obsidian-900 text-zinc-100" ${course.grade === g ? 'selected' : ''}>${g === '' ? '—' : g}</option>`).join('')}
+                </select>
+                ${!course.locked ? `<svg class="w-3 h-3 text-current opacity-70 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>` : ''}
+              </div>
+
+              ${
+                !course.locked
+                  ? `<button type="button" data-action="edit" data-id="${course.id}" title="Edit course"
+                      class="w-9 h-9 rounded-lg bg-obsidian-800 hover:bg-obsidian-700 border border-obsidian-700 text-zinc-300 flex items-center justify-center active:scale-95 transition">
+                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                    </button>`
+                  : ''
+              }
+
+              <button type="button" data-action="toggle-lock" data-id="${course.id}" title="${course.locked ? 'Unlock course' : 'Lock official grade'}"
+                class="w-9 h-9 rounded-lg border flex items-center justify-center active:scale-95 transition ${
+                  course.locked
+                    ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400'
+                    : 'bg-obsidian-800 border-obsidian-700 text-zinc-400 hover:text-zinc-100'
+                }">
+                ${
+                  course.locked
+                    ? `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>`
+                    : `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 019.9-1"/></svg>`
+                }
+              </button>
+            </div>
+          `;
+          list.appendChild(card);
+        }
+      }
+
+      document.getElementById('footerTotalCr').textContent = metrics.totalCredits.toFixed(1);
+      document.getElementById('footerGradedCr').textContent = metrics.gradedCredits.toFixed(1);
+      document.getElementById('footerPoints').textContent = metrics.totalPoints.toFixed(1);
+    }
+
+    function getGradeSelectStyle(grade) {
+      if (!grade) return 'bg-obsidian-950 border-obsidian-700 text-zinc-400';
+      if (grade === 'A+' || grade === 'A') return 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400';
+      if (grade === 'B+' || grade === 'B') return 'bg-sky-500/15 border-sky-500/30 text-sky-400';
+      if (grade === 'C+' || grade === 'C') return 'bg-amber-500/15 border-amber-500/30 text-amber-400';
+      return 'bg-rose-500/15 border-rose-500/30 text-rose-400';
+    }
+
+    // =========================================================================
+    // 7. PLANNER, LEDGER & PROFILE RENDERING
+    // =========================================================================
+    function applyFeasibilityBadge(el, req) {
+      if (req > 10.0) {
+        el.textContent = 'Impossible';
+        el.className = 'px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide rounded-md bg-rose-500/15 text-rose-400 border border-rose-500/25';
+      } else if (req > 9.5) {
+        el.textContent = 'Extreme';
+        el.className = 'px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide rounded-md bg-rose-500/15 text-rose-400 border border-rose-500/25';
+      } else if (req > 8.5) {
+        el.textContent = 'Ambitious';
+        el.className = 'px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide rounded-md bg-amber-500/15 text-amber-400 border border-amber-500/25';
+      } else {
+        el.textContent = 'Achievable';
+        el.className = 'px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/25';
+      }
+    }
+
+    function renderGoalPlanner(global) {
+      const isPlacement = (state.goalMode || 'placement') === 'placement';
+      document.getElementById('btnGoalPlacement').className = isPlacement
+        ? 'py-2 text-xs font-bold rounded-md bg-amber-400 text-obsidian-950 transition'
+        : 'py-2 text-xs font-semibold rounded-md text-zinc-400 hover:text-zinc-200 transition';
+      document.getElementById('btnGoalGraduation').className = !isPlacement
+        ? 'py-2 text-xs font-bold rounded-md bg-zinc-100 text-obsidian-950 transition'
+        : 'py-2 text-xs font-semibold rounded-md text-zinc-400 hover:text-zinc-200 transition';
+
+      const inputEl = document.getElementById('targetCgpaInput');
+      const sliderEl = document.getElementById('targetCgpaSlider');
+      const reqEl = document.getElementById('goalRequiredSgpa');
+      const remEl = document.getElementById('goalRemainingCredits');
+      const maxEl = document.getElementById('goalMaxAchievable');
+      const badgeEl = document.getElementById('goalFeasibilityBadge');
+      const sem6Box = document.getElementById('goalSem6LiveBox');
+      const presetsWrap = document.getElementById('goalPresetsContainer');
+
+      if (isPlacement) {
+        const target = parseFloat(state.targetPlacementCgpa) || 7.50;
+        document.getElementById('goalSubtitle').textContent =
+          `Companies visit right after Sem 6 / during Sem 7 summer break. Calculated across ${global.sem6TotalPlannedCredits.toFixed(1)} total credits through Sem 6.`;
+        document.getElementById('goalInputLabel').textContent = 'Placement Cutoff CGPA';
+        document.getElementById('goalPrimaryLabel').textContent = 'Avg. SGPA Needed (Sem 5 & 6)';
+
+        sliderEl.min = '7.0';
+        sliderEl.max = '8.5';
+        sliderEl.value = Math.min(8.5, Math.max(7.0, target));
+        inputEl.value = target.toFixed(2);
+        document.getElementById('goalSliderLabels').innerHTML = '<span>7.00</span><span>7.50</span><span>8.00</span><span>8.50</span>';
+
+        presetsWrap.innerHTML = ['7.50', '7.75', '8.00']
+          .map((v) => `<button type="button" data-target="${v}" class="goal-preset px-3 py-1 text-xs font-bold tabular rounded-lg bg-obsidian-800 hover:bg-obsidian-700 text-zinc-200 border border-obsidian-700 active:scale-95 transition">${v}</button>`)
+          .join('');
+
+        const totalCr6 = global.sem6TotalPlannedCredits;
+        const remainingCr6 = totalCr6 - global.sem6OfficialCredits;
+        const maxPossible6 = totalCr6 > 0 ? (global.sem6OfficialPoints + remainingCr6 * 10) / totalCr6 : 0;
+        maxEl.textContent = maxPossible6.toFixed(2);
+
+        if (remainingCr6 <= 0) {
+          reqEl.textContent = 'Done';
+          remEl.textContent = '0.0 cr left';
+        } else {
+          const reqCombined = (target * totalCr6 - global.sem6OfficialPoints) / remainingCr6;
+          reqEl.textContent = reqCombined <= 0 ? '0.00' : reqCombined.toFixed(2);
+          remEl.textContent = `across ${remainingCr6.toFixed(1)} unlocked cr`;
+          applyFeasibilityBadge(badgeEl, reqCombined);
+        }
+
+        sem6Box.classList.remove('hidden');
+        const sem5 = state.semesters.find((s) => s.id === 5);
+        const sem6 = state.semesters.find((s) => s.id === 6);
+        const m5 = calcSemesterMetrics(sem5);
+        const m6 = calcSemesterMetrics(sem6);
+        const sem6ValEl = document.getElementById('goalSem6OnlyVal');
+        const sem6HintEl = document.getElementById('goalSem6OnlyHint');
+
+        if (m5.gradedCredits > 0 && m6.totalCredits > 0) {
+          let ptsUpTo5 = 0;
+          for (const s of state.semesters) {
+            if (s.id <= 5) ptsUpTo5 += calcSemesterMetrics(s).totalPoints;
+          }
+          const reqSem6 = (target * totalCr6 - ptsUpTo5) / m6.totalCredits;
+          sem6ValEl.textContent = reqSem6 > 10 ? `${reqSem6.toFixed(2)} (>10)` : reqSem6 <= 0 ? '0.00' : reqSem6.toFixed(2);
+          sem6ValEl.className = reqSem6 > 10
+            ? 'text-base font-extrabold text-rose-400 tabular'
+            : 'text-base font-extrabold text-amber-400 tabular';
+          sem6HintEl.textContent = `With Sem 5 at ${m5.sgpa.toFixed(2)} SGPA, you need ${Math.max(0, reqSem6).toFixed(2)} SGPA in Sem 6 (${m6.totalCredits.toFixed(1)} cr).`;
+        } else {
+          sem6ValEl.textContent = '—';
+          sem6HintEl.textContent = 'Simulate Sem 5 grades to see the exact Sem 6 SGPA required.';
+        }
+      } else {
+        const target = parseFloat(state.targetGradCgpa) || 7.80;
+        document.getElementById('goalSubtitle').textContent =
+          `Final B.Tech Graduation target across all ${global.totalPlannedCredits.toFixed(1)} credits through Semester 8.`;
+        document.getElementById('goalInputLabel').textContent = 'Graduation Target CGPA';
+        document.getElementById('goalPrimaryLabel').textContent = 'Avg. SGPA Needed (Remaining)';
+
+        sliderEl.min = '7.0';
+        sliderEl.max = '9.0';
+        sliderEl.value = Math.min(9.0, Math.max(7.0, target));
+        inputEl.value = target.toFixed(2);
+        document.getElementById('goalSliderLabels').innerHTML = '<span>7.00</span><span>7.65</span><span>8.35</span><span>9.00</span>';
+
+        presetsWrap.innerHTML = ['7.50', '8.00', '8.50']
+          .map((v) => `<button type="button" data-target="${v}" class="goal-preset px-3 py-1 text-xs font-bold tabular rounded-lg bg-obsidian-800 hover:bg-obsidian-700 text-zinc-200 border border-obsidian-700 active:scale-95 transition">${v}</button>`)
+          .join('');
+
+        sem6Box.classList.add('hidden');
+        const totalCr8 = global.totalPlannedCredits;
+        const remainingCr8 = totalCr8 - global.officialCredits;
+        const maxPossible8 = totalCr8 > 0 ? (global.officialPoints + remainingCr8 * 10) / totalCr8 : 0;
+        maxEl.textContent = maxPossible8.toFixed(2);
+
+        if (remainingCr8 <= 0) {
+          reqEl.textContent = 'Done';
+          remEl.textContent = '0.0 cr left';
+        } else {
+          const reqGrad = (target * totalCr8 - global.officialPoints) / remainingCr8;
+          reqEl.textContent = reqGrad <= 0 ? '0.00' : reqGrad.toFixed(2);
+          remEl.textContent = `across ${remainingCr8.toFixed(1)} unlocked cr`;
+          applyFeasibilityBadge(badgeEl, reqGrad);
+        }
+      }
+    }
+
+    function renderSemesterLedger(global) {
+      const container = document.getElementById('semesterLedger');
+      container.innerHTML = '';
+
+      for (const s of global.perSem) {
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'w-full px-4 py-3 flex items-center justify-between text-left hover:bg-obsidian-850 active:bg-obsidian-800 transition';
+        const statusDot = s.isOfficial
+          ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>'
+          : s.sgpa !== null
+            ? '<span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>'
+            : '<span class="w-1.5 h-1.5 rounded-full bg-zinc-600"></span>';
+
+        row.innerHTML = `
+          <div class="flex items-center gap-2.5">
+            ${statusDot}
+            <div>
+              <div class="text-xs font-bold text-zinc-100">${s.fullLabel}${s.id === 6 ? ' <span class="text-amber-400 font-semibold">(Placements)</span>' : ''}</div>
+              <div class="text-[10px] text-zinc-500 tabular">${s.metrics.gradedCredits.toFixed(1)} / ${s.metrics.totalCredits.toFixed(1)} cr</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-5 tabular">
+            <div class="text-right">
+              <div class="text-[10px] text-zinc-500">SGPA</div>
+              <div class="text-xs font-bold text-zinc-100">${s.sgpa !== null ? s.sgpa.toFixed(2) : '—'}</div>
+            </div>
+            <div class="text-right min-w-[40px]">
+              <div class="text-[10px] text-zinc-500">CGPA</div>
+              <div class="text-xs font-bold ${s.id === 6 ? 'text-amber-400' : 'text-zinc-300'}">${s.cumCgpa !== null ? s.cumCgpa.toFixed(2) : '—'}</div>
+            </div>
+          </div>
+        `;
+        row.addEventListener('click', () => {
+          state.activeSemId = s.id;
+          saveState();
+          setView('simulator');
+          renderAll();
+        });
+        container.appendChild(row);
+      }
+    }
+
+    function renderProfile(global) {
+      const pct = global.totalPlannedCredits > 0
+        ? Math.min(100, Math.round((global.officialCredits / global.totalPlannedCredits) * 100))
+        : 0;
+      document.getElementById('profileCreditText').textContent =
+        `${global.officialCredits.toFixed(1)} / ${global.totalPlannedCredits.toFixed(1)} cr (${pct}%)`;
+      document.getElementById('profileCreditBar').style.width = `${pct}%`;
+    }
+
+    // =========================================================================
+    // 8. CHART.JS VISUALIZATION (CRISP OBSIDIAN DARK)
+    // =========================================================================
+    function renderChart(global) {
+      const ctx = document.getElementById('trajectoryChart').getContext('2d');
+      const labels = global.perSem.map((s) => s.label);
+      const sgpaData = global.perSem.map((s) => (s.sgpa !== null ? Number(s.sgpa.toFixed(2)) : null));
+      const cgpaData = global.perSem.map((s) => (s.cumCgpa !== null ? Number(s.cumCgpa.toFixed(2)) : null));
+      const activeTarget = (state.goalMode || 'placement') === 'placement'
+        ? (parseFloat(state.targetPlacementCgpa) || 7.50)
+        : (parseFloat(state.targetGradCgpa) || 7.80);
+      const targetLineData = labels.map(() => activeTarget);
+
+      const barColors = global.perSem.map((s) =>
+        s.isOfficial ? '#10B981' : '#38BDF8'
+      );
+
+      if (trajectoryChart) {
+        trajectoryChart.data.labels = labels;
+        trajectoryChart.data.datasets[0].data = sgpaData;
+        trajectoryChart.data.datasets[0].backgroundColor = barColors;
+        trajectoryChart.data.datasets[1].data = cgpaData;
+        trajectoryChart.data.datasets[2].data = targetLineData;
+        trajectoryChart.data.datasets[2].label = `Target (${activeTarget.toFixed(2)})`;
+        trajectoryChart.update();
+        return;
+      }
+
+      trajectoryChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              type: 'bar',
+              label: 'SGPA',
+              data: sgpaData,
+              backgroundColor: barColors,
+              borderRadius: 5,
+              maxBarThickness: 24,
+              order: 3,
+            },
+            {
+              type: 'line',
+              label: 'CGPA',
+              data: cgpaData,
+              borderColor: '#F59E0B',
+              backgroundColor: '#F59E0B',
+              borderWidth: 2.2,
+              pointRadius: 3.5,
+              tension: 0.25,
+              spanGaps: true,
+              order: 1,
+            },
+            {
+              type: 'line',
+              label: `Target (${activeTarget.toFixed(2)})`,
+              data: targetLineData,
+              borderColor: '#FB7185',
+              borderWidth: 1.5,
+              borderDash: [5, 4],
+              pointRadius: 0,
+              fill: false,
+              order: 2,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#16161A',
+              titleColor: '#FAFAFA',
+              bodyColor: '#D4D4D8',
+              borderColor: '#27272E',
+              borderWidth: 1,
+              padding: 10,
+              cornerRadius: 8,
+            },
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: '#A1A1AA', font: { family: 'Inter', size: 11, weight: '600' } },
+            },
+            y: {
+              min: 4,
+              max: 10,
+              grid: { color: '#1F1F26' },
+              ticks: { stepSize: 1, color: '#71717A', font: { family: 'Inter', size: 10 } },
+            },
+          },
+        },
+      });
+    }
+
+    // =========================================================================
+    // 9. INTERACTIONS & BOTTOM SHEETS
+    // =========================================================================
+    function getActiveSem() {
+      return state.semesters.find((s) => s.id === state.activeSemId);
+    }
+
+    // Populate course types dropdown in bottom sheet once
+    const editTypeSelect = document.getElementById('editType');
+    editTypeSelect.innerHTML = COURSE_TYPES.map((t) => `<option value="${t}">${t}</option>`).join('');
+
+    // Course Card Grade Change
+    document.getElementById('courseList').addEventListener('change', (e) => {
+      const sel = e.target.closest('select[data-action="grade"]');
+      if (!sel) return;
+      const sem = getActiveSem();
+      const course = sem.courses.find((c) => c.id === sel.dataset.id);
+      if (!course || course.locked) return;
+      course.grade = sel.value;
+      saveState();
+      renderAll();
+    });
+
+    // Course Card Buttons (Edit / Toggle Lock)
+    document.getElementById('courseList').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const sem = getActiveSem();
+      const course = sem.courses.find((c) => c.id === btn.dataset.id);
+      if (!course) return;
+
+      if (btn.dataset.action === 'toggle-lock') {
+        if (!course.locked && !isValidGrade(course.grade)) {
+          showToast('Pick a grade before locking this course', 'amber');
+          return;
+        }
+        course.locked = !course.locked;
+        saveState();
+        renderAll();
+        showToast(course.locked ? `Locked ${course.code} (${course.grade})` : `Unlocked ${course.code}`, 'emerald');
+      } else if (btn.dataset.action === 'edit') {
+        if (course.locked) return;
+        openCourseSheet(course);
+      }
+    });
+
+    // Bottom Sheet: Open for Add or Edit
+    const courseSheet = document.getElementById('courseSheet');
+    function openCourseSheet(course = null) {
+      const isEdit = Boolean(course);
+      document.getElementById('sheetTitle').textContent = isEdit ? 'Edit Course' : `Add Course to ${getActiveSem().label}`;
+      document.getElementById('editCourseId').value = isEdit ? course.id : '';
+      document.getElementById('editCode').value = isEdit ? course.code : `NEW-${getActiveSem().id}0${getActiveSem().courses.length + 1}`;
+      document.getElementById('editName').value = isEdit ? course.name : '';
+      document.getElementById('editCredits').value = isEdit ? course.credits : 3;
+      document.getElementById('editType').value = isEdit ? course.type : 'DE';
+      document.getElementById('btnDeleteCourse').classList.toggle('hidden', !isEdit);
+
+      courseSheet.classList.remove('hidden');
+      courseSheet.classList.add('flex');
+    }
+
+    function closeCourseSheet() {
+      courseSheet.classList.add('hidden');
+      courseSheet.classList.remove('flex');
+    }
+
+    document.getElementById('btnAddCourse').addEventListener('click', () => openCourseSheet(null));
+    document.getElementById('btnCloseSheet').addEventListener('click', closeCourseSheet);
+    document.getElementById('btnCancelSheet').addEventListener('click', closeCourseSheet);
+
+    document.getElementById('courseForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const sem = getActiveSem();
+      const id = document.getElementById('editCourseId').value;
+      const code = document.getElementById('editCode').value.trim().toUpperCase() || 'COURSE';
+      const name = document.getElementById('editName').value.trim() || 'Untitled Course';
+      const credits = Math.max(0.5, parseFloat(document.getElementById('editCredits').value) || 3);
+      const type = document.getElementById('editType').value;
+
+      if (id) {
+        const course = sem.courses.find((c) => c.id === id);
+        if (course && !course.locked) {
+          course.code = code;
+          course.name = name;
+          course.credits = credits;
+          course.type = type;
+        }
+        showToast(`Updated ${code}`, 'default');
+      } else {
+        sem.courses.push({
+          id: `c_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          code, name, type, credits, grade: '', locked: false,
+        });
+        showToast(`Added ${code} to ${sem.label}`, 'emerald');
+      }
+      saveState();
+      closeCourseSheet();
+      renderAll();
+    });
+
+    document.getElementById('btnDeleteCourse').addEventListener('click', () => {
+      const id = document.getElementById('editCourseId').value;
+      const sem = getActiveSem();
+      const idx = sem.courses.findIndex((c) => c.id === id);
+      if (idx !== -1 && !sem.courses[idx].locked) {
+        const code = sem.courses[idx].code;
+        sem.courses.splice(idx, 1);
+        saveState();
+        closeCourseSheet();
+        renderAll();
+        showToast(`Deleted ${code}`, 'default');
+      }
+    });
+
+    // Lock / Unlock Entire Semester
+    document.getElementById('btnToggleSemLock').addEventListener('click', () => {
+      const sem = getActiveSem();
+      const metrics = calcSemesterMetrics(sem);
+      if (metrics.allLocked) {
+        sem.courses.forEach((c) => (c.locked = false));
+        saveState();
+        renderAll();
+        showToast(`Unlocked ${sem.label}`, 'default');
+      } else {
+        const toLock = sem.courses.filter((c) => !c.locked && isValidGrade(c.grade));
+        if (toLock.length === 0) {
+          showToast('Select grades before locking semester', 'amber');
+          return;
+        }
+        toLock.forEach((c) => (c.locked = true));
+        saveState();
+        renderAll();
+        showToast(`Locked ${toLock.length} course(s) in ${sem.label}`, 'emerald');
+      }
+    });
+
+    // Quick-Fill Grades
+    document.querySelectorAll('.quick-fill-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const fill = btn.dataset.fill;
+        const sem = getActiveSem();
+        let count = 0;
+        sem.courses.forEach((c) => {
+          if (!c.locked && (fill === '' || !isValidGrade(c.grade))) {
+            c.grade = fill;
+            count++;
+          }
+        });
+        saveState();
+        renderAll();
+        showToast(fill === '' ? `Cleared ${sem.label} simulations` : `Filled ${count} pending with ${fill}`, 'default');
+      });
+    });
+
+    // Track Switcher (Honours vs Minor for Sem 6–8)
+    function switchTrack(targetTrack) {
+      const sem = getActiveSem();
+      if (sem.id < 6 || sem.track === targetTrack) return;
+      const template = TRACK_TEMPLATES[sem.id]?.[targetTrack];
+      if (!template) return;
+
+      const nonTrack = sem.courses.filter(
+        (c) => !['DC (Hons)', 'DP (Hons)', 'DC (Minor)', 'SDC (Minor)'].includes(c.type)
+      );
+      const added = template.map((t, i) => ({
+        id: `c_${Date.now()}_${i}`,
+        code: t.code, name: t.name, type: t.type, credits: t.credits, grade: '', locked: false,
+      }));
+      sem.courses = [...nonTrack, ...added];
+      sem.track = targetTrack;
+      saveState();
+      renderAll();
+      showToast(`Switched ${sem.label} to ${targetTrack === 'hons' ? 'Honours' : 'Minor'} track`, 'default');
+    }
+    document.getElementById('btnTrackHons').addEventListener('click', () => switchTrack('hons'));
+    document.getElementById('btnTrackMinor').addEventListener('click', () => switchTrack('minor'));
+
+    // Goal Planner Events
+    function setActiveTarget(val) {
+      if ((state.goalMode || 'placement') === 'placement') state.targetPlacementCgpa = val;
+      else state.targetGradCgpa = val;
+      saveState();
+      const g = calcGlobalMetrics();
+      renderGoalPlanner(g);
+      renderChart(g);
+    }
+
+    document.getElementById('btnGoalPlacement').addEventListener('click', () => {
+      state.goalMode = 'placement';
+      saveState();
+      const g = calcGlobalMetrics();
+      renderGoalPlanner(g);
+      renderChart(g);
+    });
+    document.getElementById('btnGoalGraduation').addEventListener('click', () => {
+      state.goalMode = 'graduation';
+      saveState();
+      const g = calcGlobalMetrics();
+      renderGoalPlanner(g);
+      renderChart(g);
+    });
+    document.getElementById('targetCgpaInput').addEventListener('input', (e) => {
+      const v = parseFloat(e.target.value);
+      if (!isNaN(v) && v >= 4 && v <= 10) setActiveTarget(v);
+    });
+    document.getElementById('targetCgpaSlider').addEventListener('input', (e) => {
+      setActiveTarget(parseFloat(e.target.value));
+    });
+    document.getElementById('goalPresetsContainer').addEventListener('click', (e) => {
+      const btn = e.target.closest('.goal-preset');
+      if (btn) setActiveTarget(parseFloat(btn.dataset.target));
+    });
+
+    // Export / Import / Reset
+    document.getElementById('btnExport').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ISM_GradeSim_24JE0879_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup exported as JSON', 'emerald');
+    });
+
+    document.getElementById('btnImport').addEventListener('click', () => {
+      document.getElementById('fileImport').click();
+    });
+    document.getElementById('fileImport').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!parsed || !Array.isArray(parsed.semesters) || parsed.semesters.length !== 8) throw new Error();
+          state = parsed;
+          saveState();
+          renderAll();
+          showToast('Backup restored successfully', 'emerald');
+        } catch {
+          showToast('Invalid JSON backup file', 'rose');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    const confirmModal = document.getElementById('confirmModal');
+    document.getElementById('btnReset').addEventListener('click', () => {
+      confirmModal.classList.remove('hidden');
+      confirmModal.classList.add('flex');
+    });
+    document.getElementById('btnCancelReset').addEventListener('click', () => {
+      confirmModal.classList.add('hidden');
+      confirmModal.classList.remove('flex');
+    });
+    document.getElementById('btnConfirmReset').addEventListener('click', () => {
+      state = createDefaultState();
+      saveState();
+      confirmModal.classList.add('hidden');
+      confirmModal.classList.remove('flex');
+      setView('simulator');
+      renderAll();
+      showToast('Reset to Official Defaults (7.12)', 'default');
+    });
+
+    // =========================================================================
+    // 10. UTILITIES
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg, tone = 'default') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const tones = {
+        default: 'bg-zinc-100 text-obsidian-950',
+        emerald: 'bg-emerald-500 text-obsidian-950',
+        amber: 'bg-amber-400 text-obsidian-950',
+        rose: 'bg-rose-600 text-white',
+      };
+      el.className = `px-4 py-2.5 rounded-xl text-xs font-bold shadow-xl transition-all duration-200 transform translate-y-2 opacity-0 ${tones[tone] || tones.default}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      requestAnimationFrame(() => el.classList.remove('translate-y-2', 'opacity-0'));
+      setTimeout(() => {
+        el.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => el.remove(), 220);
+      }, 2200);
+    }
+
+    // =========================================================================
+    // 11. INIT
+    // =========================================================================
+    setView(activeView);
+    renderAll();
+  </script>
+</body>
+</html>
